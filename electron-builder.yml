@@ -1,0 +1,41 @@
+# Packaging. Rename the product here and in src/shared/brand.ts.
+appId: com.archeon.app
+productName: Archeon
+copyright: Copyright © 2026 Aasif Khaan
+directories:
+  output: release/${version}
+  buildResources: build
+files:
+  - out/**
+  - resources/**
+  - package.json
+asarUnpack:
+  - resources/**
+fileAssociations:
+  - ext: archeon
+    name: Archeon project
+    role: Editor
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.png
+nsis:
+  artifactName: ${productName}-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Archeon
+portable:
+  artifactName: ${productName}-${version}-portable.${ext}
+linux:
+  target: [AppImage]
+  category: Graphics
+mac:
+  target: [dmg]
+  category: public.app-category.productivity
+npmRebuild: false
