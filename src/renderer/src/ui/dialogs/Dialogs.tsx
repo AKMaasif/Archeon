@@ -11,9 +11,14 @@ import { Num } from '../Num'
 
 function Dialog({ title, onClose, children, foot, narrow }: { title: string; onClose: () => void; children: ReactNode; foot?: ReactNode; narrow?: boolean }) {
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
+    // Capture phase, so Esc closes the dialog before the viewport treats it as "cancel tool / clear selection".
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', k, true)
+    return () => window.removeEventListener('keydown', k, true)
   }, [onClose])
   return (
     <div className="scrim center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -284,6 +289,83 @@ function ProjectDialog() {
   )
 }
 
+const SHORTCUTS: { en: string; ar: string; items: [string, string, string][] }[] = [
+  {
+    en: 'File',
+    ar: 'ملف',
+    items: [
+      ['Ctrl+N', 'New project', 'مشروع جديد'],
+      ['Ctrl+O', 'Open project', 'فتح مشروع'],
+      ['Ctrl+S', 'Save', 'حفظ'],
+      ['Ctrl+Shift+S', 'Save as', 'حفظ باسم'],
+      ['Ctrl+I', 'Import IFC', 'استيراد IFC'],
+      ['Ctrl+E', 'Export IFC', 'تصدير IFC'],
+      ['Ctrl+,', 'Settings', 'الإعدادات'],
+    ],
+  },
+  {
+    en: 'Edit',
+    ar: 'تحرير',
+    items: [
+      ['Ctrl+Z', 'Undo', 'تراجع'],
+      ['Ctrl+Y', 'Redo', 'إعادة'],
+      ['Ctrl+D', 'Duplicate selection', 'تكرار المحدد'],
+      ['Delete', 'Delete selection', 'حذف المحدد'],
+      ['Esc', 'Cancel tool, then clear selection', 'إلغاء الأداة ثم إلغاء التحديد'],
+    ],
+  },
+  {
+    en: 'Tools',
+    ar: 'الأدوات',
+    items: [
+      ['V', 'Select', 'تحديد'],
+      ['M', 'Measure', 'قياس'],
+      ['W / E / R', 'Move / rotate / scale gizmo', 'تحريك / تدوير / تحجيم'],
+      ['Shift', 'Hold while drawing for orthogonal runs', 'اضغط أثناء الرسم لمسارات متعامدة'],
+      ['Shift+click', 'Add to selection', 'إضافة إلى التحديد'],
+    ],
+  },
+  {
+    en: 'View and AI',
+    ar: 'العرض والذكاء الاصطناعي',
+    items: [
+      ['F', 'Zoom to selection, or zoom all', 'تكبير على المحدد أو عرض الكل'],
+      ['Ctrl+K', 'AI command bar (English or Arabic)', 'شريط الأوامر الذكي (عربي أو إنجليزي)'],
+      ['F1 / ?', 'This list', 'هذه القائمة'],
+      ['Drag a panel edge', 'Resize panels (double-click to reset)', 'تغيير حجم اللوحات (نقرتان لإعادة الضبط)'],
+    ],
+  },
+]
+
+function ShortcutsDialog() {
+  const s = useStore()
+  const ar = s.lang === 'ar'
+  return (
+    <Dialog title={ar ? 'اختصارات لوحة المفاتيح' : 'Keyboard shortcuts'} onClose={() => s.openDialog('shortcuts', false)}>
+      <div className="shortcuts">
+        {SHORTCUTS.map((g) => (
+          <div key={g.en}>
+            <div className="section-title">{ar ? g.ar : g.en}</div>
+            {g.items.map(([k, en, a]) => (
+              <div className="sc-row" key={k}>
+                <span>{ar ? a : en}</span>
+                <span className="sc-keys" dir="ltr">
+                  {k.split(' / ').map((part, i) => (
+                    <span key={part}>
+                      {i > 0 && ' / '}
+                      {part.includes(' ') ? part : <kbd>{part}</kbd>}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </Dialog>
+  )
+}
+
 export function Dialogs() {
   const d = useStore((s) => s.dialogs)
   const s = useStore()
@@ -293,6 +375,7 @@ export function Dialogs() {
       {d.rules && <RulesDialog />}
       {d.rateCard && <RateCardDialog />}
       {d.project && <ProjectDialog />}
+      {d.shortcuts && <ShortcutsDialog />}
       {d.report !== null && <ReportDialog text={d.report} />}
       {d.about && (
         <Dialog narrow title={BRAND.name} onClose={() => s.openDialog('about', false)}>

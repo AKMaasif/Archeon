@@ -70,15 +70,60 @@ button {
 }
 .workspace {
   display: grid;
-  grid-template-columns: 270px 1fr 310px;
+  grid-template-columns: var(--left-w, 270px) minmax(0, 1fr) var(--right-w, 310px);
   min-height: 0;
 }
 .center {
+  position: relative;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
   min-width: 0;
   border-inline: 1px solid var(--line);
+}
+
+/* Drag handles between panels */
+.splitter {
+  position: absolute;
+  z-index: 20;
+  background: transparent;
+  transition: background 0.12s;
+}
+.splitter:hover,
+body.resizing-col .splitter.left,
+body.resizing-col .splitter.right,
+body.resizing-row .splitter.dock {
+  background: var(--accent);
+}
+.splitter.left,
+.splitter.right {
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: col-resize;
+}
+.splitter.left {
+  inset-inline-start: -3px;
+}
+.splitter.right {
+  inset-inline-end: -3px;
+}
+.splitter.dock {
+  left: 0;
+  right: 0;
+  top: -3px;
+  height: 5px;
+  cursor: row-resize;
+}
+body.resizing-col,
+body.resizing-col * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+body.resizing-row,
+body.resizing-row * {
+  cursor: row-resize !important;
+  user-select: none;
 }
 .side {
   background: var(--bg-1);
@@ -646,7 +691,8 @@ button {
   border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  height: 300px;
+  position: relative;
+  height: var(--dock-h, 300px);
   min-height: 0;
 }
 .dock.closed {
@@ -1191,4 +1237,51 @@ table.grid input:focus {
 }
 .toast.error {
   border-color: rgba(255, 77, 79, 0.7);
+}
+
+/* Keyboard shortcuts sheet */
+.shortcuts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 28px;
+}
+.shortcuts .section-title {
+  padding-inline: 0;
+}
+.sc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+}
+.sc-keys {
+  white-space: nowrap;
+  color: var(--text-3);
+}
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px;
+  border: 1px solid var(--line-2);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--bg-3);
+  color: var(--text);
+  font: 600 11px/18px var(--mono);
+  text-align: center;
+}
+
+/* Model data (tags, names, clash text from the engine or an IFC file) keeps its own direction
+   inside the Arabic layout, so English sentences do not get their full stop on the wrong side. */
+.group-row .title,
+.group-row .cause,
+.detail h3,
+.detail > div,
+.summary,
+.node .name,
+.vp-tip {
+  unicode-bidi: plaintext;
 }

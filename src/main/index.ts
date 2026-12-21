@@ -48,8 +48,8 @@ function buildMenu() {
         { label: 'Command bar', accelerator: 'CmdOrCtrl+K', click: () => send('command') }
       ]
     },
-    { label: 'View', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
-    { label: 'Help', submenu: [{ label: `About ${BRAND.name}`, click: () => send('about') }] }
+    { label: 'View', submenu: [{ label: 'Reset panel layout', click: () => send('resetLayout') }, { type: 'separator' }, { role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
+    { label: 'Help', submenu: [{ label: 'Keyboard shortcuts', accelerator: 'F1', click: () => send('shortcuts') }, { type: 'separator' }, { label: `About ${BRAND.name}`, click: () => send('about') }] }
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
@@ -70,6 +70,21 @@ function createWindow() {
       nodeIntegration: false,
       sandbox: false
     }
+  })
+  // The UI blocks unload while there are unsaved changes. Electron shows nothing on its own
+  // in that case (the window would just refuse to close), so ask here.
+  win.webContents.on('will-prevent-unload', (e) => {
+    const choice = dialog.showMessageBoxSync(win!, {
+      type: 'warning',
+      buttons: ['Close without saving', 'Cancel'],
+      defaultId: 1,
+      cancelId: 1,
+      noLink: true,
+      title: BRAND.name,
+      message: 'You have unsaved changes.',
+      detail: `Close ${BRAND.name} and lose the changes made since your last save?`,
+    })
+    if (choice === 0) e.preventDefault()
   })
   win.once('ready-to-show', () => {
     win?.maximize()

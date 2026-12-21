@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { formatMoney, takeoff } from '../../core/quantities'
 import { catKey } from '../../i18n'
 import { useStore } from '../../store'
+import { Splitter } from '../layout'
 import { ClashPanel } from './ClashPanel'
 
 function QuantitiesPanel() {
@@ -108,6 +109,7 @@ export function BottomDock() {
   const open = s.clashes.filter((c) => c.status === 'open').length
   return (
     <div className={`dock${s.bottomOpen ? '' : ' closed'}`}>
+      {s.bottomOpen && <Splitter pane="dock" />}
       <div className="dock-tabs">
         <button className={`dtab${s.bottomTab === 'clashes' && s.bottomOpen ? ' on' : ''}`} onClick={() => s.setBottom('clashes', true)}>
           <ListChecks /> {t('panel.clashes')} {s.clashRan && <span className={`badge ${open ? 'bad' : 'ok'}`}>{open}</span>}

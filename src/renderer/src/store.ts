@@ -52,6 +52,7 @@ interface Dialogs {
   rateCard: boolean
   about: boolean
   project: boolean
+  shortcuts: boolean
   report: string | null
 }
 
@@ -261,7 +262,7 @@ export const useStore = create<State>((set, get) => {
     bottomOpen: true,
     lang: 'en',
     settings: DEFAULT_SETTINGS,
-    dialogs: { settings: false, command: false, rules: false, rateCard: false, about: false, project: false, report: null },
+    dialogs: { settings: false, command: false, rules: false, rateCard: false, about: false, project: false, shortcuts: false, report: null },
     pending: null,
     toast: null,
     busy: null,

@@ -18,7 +18,7 @@ CAD-style modelling tools so teams can build and edit 3D models in the same app.
 *Actions* tab and download the `Archeon-Windows` artifact. It contains:
 
 - `Archeon-Setup-<version>.exe` (installer with Start-menu and desktop shortcuts)
-- `Archeon-<version>-win.zip` (no install: unzip and run `Archeon.exe`)
+- `Archeon-<version>-portable.exe` (no install: just run it)
 
 The build is not code-signed yet, so Windows SmartScreen will warn on first run
 (*More info → Run anyway*). Signing needs a code-signing certificate (see *Next steps*).
@@ -28,8 +28,19 @@ The build is not code-signed yet, so Windows SmartScreen will warn on first run
 ```bash
 npm install
 npm run dev          # desktop app with hot reload
-npm run dist:win     # build the Windows installer into release/
+npm run dist:win     # build the Windows installer into release/<version>/
 ```
+
+If `npm run dev` says Electron failed to install (this can happen after a dropped
+download), fetch the Electron runtime again with `node node_modules/electron/install.js`.
+
+### Working in the app
+
+- **Panels:** drag the edge of the project browser, the properties panel or the bottom dock
+  to resize; double-click an edge to reset it. Sizes are remembered. *View → Reset panel layout*
+  restores all of them.
+- **Shortcuts:** press **F1** (or **?**) for the full list. Ctrl+K opens the AI command bar.
+- Closing with unsaved changes asks before discarding them.
 
 ## What it does
 

@@ -82,7 +82,7 @@ export function ClashPanel() {
           <span>{t('clash.groups', { g: s.groups.length, c: open.length })}</span>
           <span className="badge bad">{open.filter((c) => c.type === 'hard').length} {ar ? 'صلب' : 'hard'}</span>
           <span className="badge warn">{open.filter((c) => c.type === 'clearance').length} {ar ? 'خلوص' : 'clearance'}</span>
-          <span style={{ marginInlineStart: 'auto', fontSize: 11 }}>{Math.round(s.clashMs)} ms</span>
+          <span style={{ marginInlineStart: 'auto', fontSize: 11 }}><bdi>{Math.round(s.clashMs)} ms</bdi></span>
           <button className="btn" onClick={s.runClash} title={t('cmd.runClash')}><Play /></button>
         </div>
         {!s.groups.length && <div className="empty">{t('clash.clean')}</div>}

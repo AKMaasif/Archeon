@@ -53,6 +53,8 @@ export type MenuAction =
   | 'settings'
   | 'command'
   | 'about'
+  | 'shortcuts'
+  | 'resetLayout'
 
 export interface ArcheonAPI {
   platform: string
